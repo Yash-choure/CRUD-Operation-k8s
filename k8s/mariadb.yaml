@@ -1,0 +1,46 @@
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+stringData:
+  password: admin            # for practice only
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb
+spec:
+  replicas: 1                # run one copy
+  selector:
+    matchLabels:
+      app: mariadb           # manage Pods with this label
+  template:                  # the blueprint for each Pod
+    metadata:
+      labels:
+        app: mariadb         # the label put on the Pod
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:        # read it from the Secret
+                  name: db-secret
+                  key: password
+            - name: MARIADB_DATABASE # creates the database for you
+              value: student_db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb              # other Pods reach it by this name
+spec:
+  selector:
+    app: mariadb             # send traffic to these Pods
+  ports:
+    - port: 3306             # port on the Service
+      targetPort: 3306       # port in the container

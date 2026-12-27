@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: student-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: admin
+      MARIADB_DATABASE: student_db
+    volumes:
+      - data:/var/lib/mysql
+
+  backend:
+    image: bunnyop/crud:backend
+    build:
+      context: ./backend
+    container_name: student-backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: student_db
+      DB_USER: root
+      DB_PASSWORD: admin
+
+  frontend:
+    image: bunnyop/crud:frontend
+    build:
+      context: ./frontend
+    container_name: student-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  data:
